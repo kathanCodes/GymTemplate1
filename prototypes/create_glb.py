@@ -29,5 +29,5 @@ dumbbell = handle + w1_l + w2_l + w1_r + w2_r
 dumbbell.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2, [1, 0, 0]))
 
 # Export
-dumbbell.export('public/dumbbell.glb')
+dumbbell.export('dumbbell.glb')
 print("GLB created successfully.")
