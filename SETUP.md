@@ -6,7 +6,7 @@ How to run, configure, test and deploy the FORGE gym website template.
 
 | Tool    | Version                                             |
 | ------- | --------------------------------------------------- |
-| Node.js | 20.19 or newer (CI uses 24)                         |
+| Node.js | 20.19 or newer (CI uses 24; `nvm use` reads .nvmrc) |
 | npm     | 10 or newer                                         |
 | Browser | Chromium for the end-to-end tests (installed below) |
 
