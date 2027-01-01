@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 .vercel
 venv/
+
+.env
+.env.*
+!.env.example
+playwright-report
+test-results

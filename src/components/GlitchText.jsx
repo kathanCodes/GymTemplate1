@@ -1,86 +1,50 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react'
+import useReducedMotion from '../hooks/useReducedMotion'
+
+const GHOSTS = [
+  { color: '#00ffff', clipPath: 'inset(28% 0 42% 0)', transform: 'translateX(-5px)' },
+  { color: '#ff00ff', clipPath: 'inset(60% 0 4% 0)', transform: 'translateX(5px)' },
+  { color: '#dfff00', clipPath: 'inset(5% 0 80% 0)', transform: 'translate(3px, -2px)', opacity: 0.7 },
+]
 
 /**
- * GlitchText — randomly fires a RGB-split glitch flash on any heading.
- * Usage:  <GlitchText text="The Regimens" className="text-white ..." />
+ * Text that fires a short RGB-split "glitch" every few seconds.
+ * The ghost copies are hidden from assistive technology; reduced motion turns the effect off.
  *
- * interval   – base ms between glitch pulses   (default 3000)
- * jitter     – random extra ms per pulse       (default 2000)
- * duration   – how long the glitch lasts (ms)  (default 160)
+ * interval – base ms between pulses · jitter – random extra ms · duration – pulse length in ms
  */
-const GlitchText = ({ text, className = '', interval = 3000, jitter = 2000, duration = 160, style = {} }) => {
-  const [glitch, setGlitch] = useState(false);
+export default function GlitchText({ text, className = '', interval = 3000, jitter = 2000, duration = 160 }) {
+  const reducedMotion = useReducedMotion()
+  const [glitch, setGlitch] = useState(false)
 
   useEffect(() => {
-    let handle;
-    const schedule = () => {
-      handle = setTimeout(() => {
-        setGlitch(true);
-        setTimeout(() => {
-          setGlitch(false);
-          schedule(); // re-schedule after reset
-        }, duration);
-      }, interval + Math.random() * jitter);
-    };
-    schedule();
-    return () => clearTimeout(handle);
-  }, [interval, jitter, duration]);
+    if (reducedMotion) return undefined
+    let on = false
+    let timer
+    const tick = () => {
+      on = !on
+      setGlitch(on)
+      timer = setTimeout(tick, on ? duration : interval + Math.random() * jitter)
+    }
+    timer = setTimeout(tick, interval + Math.random() * jitter)
+    return () => clearTimeout(timer)
+  }, [reducedMotion, interval, jitter, duration])
 
   return (
-    <span className={`relative inline-block select-none ${className}`} style={style}>
-      {/* Base layer */}
+    <span className={`relative inline-block ${className}`}>
       <span>{text}</span>
-
-      {/* Cyan ghost — only mounted during glitch */}
-      {glitch && (
-        <span
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            color: '#00ffff',
-            clipPath: 'inset(28% 0 42% 0)',
-            transform: 'translateX(-5px)',
-            mixBlendMode: 'screen',
-          }}
-        >
-          {text}
-        </span>
-      )}
-
-      {/* Magenta ghost */}
-      {glitch && (
-        <span
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            color: '#ff00ff',
-            clipPath: 'inset(60% 0 4% 0)',
-            transform: 'translateX(5px)',
-            mixBlendMode: 'screen',
-          }}
-        >
-          {text}
-        </span>
-      )}
-
-      {/* Yellow ghost — extra slice */}
-      {glitch && (
-        <span
-          aria-hidden
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            color: '#dfff00',
-            clipPath: 'inset(5% 0 80% 0)',
-            transform: 'translateX(3px) translateY(-2px)',
-            mixBlendMode: 'screen',
-            opacity: 0.7,
-          }}
-        >
-          {text}
-        </span>
-      )}
+      {glitch &&
+        !reducedMotion &&
+        GHOSTS.map((ghost) => (
+          <span
+            key={ghost.color}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 mix-blend-screen"
+            style={ghost}
+          >
+            {text}
+          </span>
+        ))}
     </span>
-  );
-};
-
-export default GlitchText;
+  )
+}

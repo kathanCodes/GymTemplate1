@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://template-2-nu-snowy.vercel.app/sitemap.xml
